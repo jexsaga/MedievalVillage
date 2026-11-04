@@ -78,3 +78,5 @@ The labs are done in groups of 3 (8 groups in total). Each group will be assigne
 4. In the project, open "SampleScene". That's all!
 
 Then follow the instructions in the Lab 1 presentation.
+
+Work performed by Jessica, Joshua and Alexandra.
