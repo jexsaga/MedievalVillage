@@ -3,12 +3,23 @@ using System.Collections.Generic;
 using UnityEngine;
 
 public class SimpleInstanceBrush : InstanceBrush {
+    private bool drawn = false;
 
+    void Update()
+    {
+        if (Input.GetMouseButtonUp(0))
+        {
+            if (!Input.GetMouseButton(0))
+            {
+                drawn = false;
+            }
+        }
+    }
     public override void draw(float x, float z) {
-        spawnObject(x, z);
-        spawnObject(x - radius, z - radius);
-        spawnObject(x - radius, z + radius);
-        spawnObject(x + radius, z - radius);
-        spawnObject(x + radius, z + radius);
+        if (!drawn)
+        {
+            spawnObject(x, z);
+            drawn = true;
+        }
     }
 }

@@ -17,7 +17,7 @@ public class MeshDeformerInput : MonoBehaviour
         int numberDeformers = 2;
         deformers = new string[numberDeformers];
         deformers[0] = "Push";
-        deformers[1] = "Test";
+        deformers[2] = "Pull";
         currentDeformer = deformers[0];
 
     }

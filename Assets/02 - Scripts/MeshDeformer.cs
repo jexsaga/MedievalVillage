@@ -96,7 +96,13 @@ public class MeshDeformer : MonoBehaviour
                 PushVertex(i, point, force);
                 break;
 
-            // ...
+            case "Pull":
+                PushVertex(i, point, force);
+                break;
+
+            case "Swirl":
+                PushVertex(i, point, force);
+                break;
 
             default:
                 Debug.Log("Adding 0 force - test");
@@ -108,8 +114,17 @@ public class MeshDeformer : MonoBehaviour
     public void PushVertex(int i, Vector3 point, float force)
     {
         // FILL HERE
-        
+        Vector3 pointToVertex = originalVertices[i] - point;
+        float attenuatedForce = force / (1f + pointToVertex.sqrMagnitude);
+        displacedVertices[i] -= pointToVertex.normalized * attenuatedForce * Time.deltaTime;
+    }
 
+    public void PullVertex(int i, Vector3 point, float force)
+    {
+        // FILL HERE
+        Vector3 pointToVertex = originalVertices[i] - point;
+        float attenuatedForce = force / (1f + pointToVertex.sqrMagnitude);
+        displacedVertices[i] += pointToVertex.normalized * attenuatedForce * Time.deltaTime;
     }
 
 
