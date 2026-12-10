@@ -13,12 +13,22 @@ public class MeshDeformer : MonoBehaviour
     private string meshName;
     private Vector3[] originalVertices, displacedVertices;
     private string currentDeformer;
+    private Vector3 OGpointNomrmal;
+
+    protected CustomTerrain customTerrain;
+    protected Terrain terrain;
 
     void Start()
     {
         MeshFilter mf = GetComponent<MeshFilter>();
         Mesh mesh = mf.sharedMesh;
 
+        customTerrain = FindFirstObjectByType<CustomTerrain>();
+
+        if (customTerrain != null)
+        {
+            terrain = customTerrain.GetComponent<Terrain>();
+        }
 
         if (!mesh.name.EndsWith("Deformed"))
         {
@@ -38,7 +48,7 @@ public class MeshDeformer : MonoBehaviour
         {
             Mesh newMesh = Instantiate(mesh);
             newMesh.name = mesh.name;
-            meshName= newMesh.name;
+            meshName = newMesh.name;
             mf.sharedMesh = newMesh;
             deformingMesh = newMesh;
         }
@@ -66,17 +76,27 @@ public class MeshDeformer : MonoBehaviour
     }
 
 
-    public void AddDeformingForce(Vector3 point, float force)
+    public void AddDeformingForce(Vector3 point, float force, Vector3 normal)
     {
         // convert hit point into local space
         Vector3 localPoint = transform.InverseTransformPoint(point);
-
-        for (int i = 0; i < displacedVertices.Length; i++)
+        if (currentDeformer == "Shrink")
         {
-            AddForceToVertex(i, localPoint, force);
+            Shrink(0, localPoint, force);
         }
+        else if (currentDeformer == "Grow")
+        {
+            Grow(0, localPoint, force);
+        }
+        else
+        {
+            for (int i = 0; i < displacedVertices.Length; i++)
+            {
+                AddForceToVertex(i, localPoint, force, normal);
+            }
+    }
 
-        ApplyVertices();
+    ApplyVertices();
     }
 
     public void SetDeformer(string deformer)
@@ -87,26 +107,31 @@ public class MeshDeformer : MonoBehaviour
 
     // -------------------------- DEFORMER FUNCTIONS -------------------------------------------------------
 
-    public void AddForceToVertex(int i, Vector3 point, float force)
+    public void AddForceToVertex(int i, Vector3 point, float force, Vector3 normal)
     {
-        switch(currentDeformer)
+        switch (currentDeformer)
         {
             // case : your custom functions
-            case "Push":
-                PushVertex(i, point, force);
-                break;
+            //case "Push":
+            //    PushVertex(i, point, force);
+            //    break;
 
-            case "Pull":
-                PushVertex(i, point, force);
-                break;
+            //case "Pull":
+            //    PushVertex(i, point, force);
+            //    break;
 
-            case "Swirl":
-                PushVertex(i, point, force);
+            //case "RoomShrink":
+            //    RoomShrink(i, point, force);
+            //    break;
+
+            case "RoomGrow":
+                print("roomGrow");
+                RoomGrow(i, point, force, normal);
                 break;
 
             default:
                 Debug.Log("Adding 0 force - test");
-                break; 
+                break;
         }
 
     }
@@ -117,15 +142,85 @@ public class MeshDeformer : MonoBehaviour
         Vector3 pointToVertex = originalVertices[i] - point;
         float attenuatedForce = force / (1f + pointToVertex.sqrMagnitude);
         displacedVertices[i] -= pointToVertex.normalized * attenuatedForce * Time.deltaTime;
+        // does not work lol cause -, but dont need in our project atm
     }
 
     public void PullVertex(int i, Vector3 point, float force)
     {
-        // FILL HERE
         Vector3 pointToVertex = originalVertices[i] - point;
         float attenuatedForce = force / (1f + pointToVertex.sqrMagnitude);
         displacedVertices[i] += pointToVertex.normalized * attenuatedForce * Time.deltaTime;
     }
 
+
+    public void Shrink(int i, Vector3 point, float force)
+    {
+        //transform.localScale *= (1f - force);
+        if (force > 0)
+        {
+            Debug.Log("Force: " + force);
+            Debug.Log("Scale: " + transform.localScale);
+            Debug.Log("Force: " + force);
+            Debug.Log("Scale: " + transform.localScale / force);
+            transform.localScale /= force;
+        }
+    }
+
+    public void Grow(int i, Vector3 point, float force)
+    {
+        if (force > 0)
+        {
+            Debug.Log("Force: " + force);
+            Debug.Log("Scale: " + transform.localScale);
+            Debug.Log("Force: " + force);
+            Debug.Log("Scale: " + transform.localScale * force);
+            transform.localScale *= force;
+        }
+    }
+
+    public void RoomShrink(int i, Vector3 point, float height)
+    {
+        displacedVertices[i].y += height;
+    }
+
+    public void RoomGrow(int i, Vector3 point, float force, Vector3 normal)
+    {
+        Vector3 vertexWorld = transform.TransformPoint(displacedVertices[i]);
+        Vector3 clickWorld = transform.TransformPoint(point);
+
+        float radius = 20f;
+
+        float distanceX = Mathf.Abs(vertexWorld.x - clickWorld.x);
+        float distanceZ = Mathf.Abs(vertexWorld.z - clickWorld.z);
+
+        if (distanceX < radius && distanceZ < radius)
+        {
+            float terrainHeight = terrain.SampleHeight(vertexWorld)
+                                + terrain.transform.position.y;
+
+            float offset = Mathf.Max(0f, vertexWorld.y - terrainHeight);
+            vertexWorld.y += force * offset * Time.deltaTime;
+
+            displacedVertices[i] = transform.InverseTransformPoint(vertexWorld);
+        }
+
+        //float radius = 1f;
+
+        //Vector3 direction = originalVertices[i] - point;
+        //float distance = direction.magnitude;
+
+        //if (distance < radius)
+        //{
+        //    Vector3 pointNormal = deformingMesh.normals[i];
+        //    print("pointNorm: " + pointNormal + "norm: " + normal);
+
+        //    if (pointNormal == normal)
+        //    {
+        //        print("og point norm: " + normal);
+        //        print("this point normal: " + pointNormal);
+        //        displacedVertices[i] += normal * force * Time.deltaTime;
+        //    }
+        //}
+    }
 
 }

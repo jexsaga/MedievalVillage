@@ -27,7 +27,6 @@ public class SimpleBrush : TerrainBrush
                     float influence = Mathf.Clamp01(1.0f - distance / editRadius);
                     float y = Mathf.Lerp(actualHeight, noisyHeight, influence);
                     terrain.set(x + xi, z + zi, y);
-
                 }
             }
         }

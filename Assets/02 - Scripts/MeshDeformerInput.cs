@@ -14,10 +14,15 @@ public class MeshDeformerInput : MonoBehaviour
         cam = GameObject.FindGameObjectWithTag("SecondCamera").GetComponent<Camera>();
 
         // your deformers here
-        int numberDeformers = 2;
+        int numberDeformers = 1;
         deformers = new string[numberDeformers];
-        deformers[0] = "Push";
-        deformers[2] = "Pull";
+        //deformers[0] = "Push";
+        //deformers[1] = "Pull";
+        //deformers[1] = "Test";
+        //deformers[2] = "Shrink";
+        //deformers[3] = "Grow";
+        //deformers[4] = "RoomShrink";
+        deformers[0] = "RoomGrow";
         currentDeformer = deformers[0];
 
     }
@@ -45,7 +50,7 @@ public class MeshDeformerInput : MonoBehaviour
                 deformer.SetDeformer(currentDeformer);
                 Vector3 point = hit.point;
                 point += hit.normal * forceOffset;
-                deformer.AddDeformingForce(point, force);
+                deformer.AddDeformingForce(point, force, hit.normal);
             }
         }
 
