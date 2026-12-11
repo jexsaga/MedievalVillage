@@ -400,6 +400,33 @@ MonoBehaviour:
   contacts: 6
   mates: 1
   run: 1
+--- !u!1 &186483810 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7901888936334369336, guid: f4c83eb08b986b04897bfeb1255536a4,
+    type: 3}
+  m_PrefabInstance: {fileID: 1657657808}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &186483811 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7413759188393588866, guid: f4c83eb08b986b04897bfeb1255536a4,
+    type: 3}
+  m_PrefabInstance: {fileID: 1657657808}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &186483812
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 186483810}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52beaab7ec974464c8f4b04e71b8ae3b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BarnCover
+  hidingSpecies:
+  - prey-nn
+  terrain: {fileID: 2005435239}
 --- !u!1 &223960848
 GameObject:
   m_ObjectHideFlags: 0
@@ -446,6 +473,118 @@ MonoBehaviour:
   m_EditorClassIdentifier: EvoSim.Runtime::EvoSim.CarcassSystem
   promptRule: A kill leaves a carcass that up to {portions} other predators can eat
     from.
+--- !u!1 &229471730
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 229471734}
+  - component: {fileID: 229471733}
+  - component: {fileID: 229471732}
+  - component: {fileID: 229471731}
+  m_Layer: 0
+  m_Name: Cube
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!65 &229471731
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 229471730}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!23 &229471732
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 229471730}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 10303, guid: 0000000000000000f000000000000000, type: 0}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &229471733
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 229471730}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &229471734
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 229471730}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 37.39, y: 10.36, z: 29.82}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &260865044
 GameObject:
   m_ObjectHideFlags: 0
@@ -965,6 +1104,7 @@ Transform:
   m_Children:
   - {fileID: 657158506}
   - {fileID: 556891433}
+  - {fileID: 1363081820}
   m_Father: {fileID: 1872973764}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &556891432
@@ -1906,6 +2046,7 @@ Transform:
   - {fileID: 318856597}
   - {fileID: 959828145}
   - {fileID: 294423566}
+  - {fileID: 1154153669}
   m_Father: {fileID: 1872973764}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &959828144
@@ -1986,9 +2127,10 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1038690409}
-  - {fileID: 1325709714}
   - {fileID: 223960849}
   - {fileID: 636778450}
+  - {fileID: 1072466602}
+  - {fileID: 186483811}
   m_Father: {fileID: 1819779174}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1018909490
@@ -2312,6 +2454,33 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1053520847}
   m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1072466597 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7901888936334369336, guid: f4c83eb08b986b04897bfeb1255536a4,
+    type: 3}
+  m_PrefabInstance: {fileID: 1580992064}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1072466602 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7413759188393588866, guid: f4c83eb08b986b04897bfeb1255536a4,
+    type: 3}
+  m_PrefabInstance: {fileID: 1580992064}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1072466603
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1072466597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52beaab7ec974464c8f4b04e71b8ae3b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BarnCover
+  hidingSpecies:
+  - prey-nn
+  terrain: {fileID: 2005435239}
 --- !u!1 &1081885114
 GameObject:
   m_ObjectHideFlags: 0
@@ -2404,6 +2573,54 @@ MonoBehaviour:
   hungerHorizon: 200
   low: 0.3
   high: 0.7
+--- !u!1 &1154153668
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1154153669}
+  - component: {fileID: 1154153670}
+  m_Layer: 0
+  m_Name: hide
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1154153669
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1154153668}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 952466010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1154153670
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1154153668}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc47557f3d1d2374dbc22f4b74177752, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: EvoSim.Runtime::EvoSim.HideAction
+  description: Hide in a nearby shelter whenever a predator is approaching. Stay
+    hidden until the danger has passed.
+  run: 1
+  relevantSense: Cover
 --- !u!1 &1205998320
 GameObject:
   m_ObjectHideFlags: 0
@@ -2609,56 +2826,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0636c4787d2f77147b71114f28533861, type: 3}
   m_Name: 
   m_EditorClassIdentifier: EvoSim.Runtime::EvoSim.HatchPhase
---- !u!1 &1325709713
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1325709714}
-  - component: {fileID: 1325709715}
-  m_Layer: 0
-  m_Name: Thickets
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1325709714
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1325709713}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 992320252}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1325709715
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1325709713}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c2b70a1dc74fa2d46b5c9f004e58973a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: EvoSim.Runtime::EvoSim.CoverLayer
-  hidingSpecies: []
-  fraction: 0.2
-  octaves:
-  - 8
-  - 4
-  cellSize: 1
 --- !u!1 &1342804662
 GameObject:
   m_ObjectHideFlags: 0
@@ -2708,6 +2875,62 @@ MonoBehaviour:
   fov: 360
   range: 0
   kinds: 0100000005000000030000000400000009000000000000000b000000
+--- !u!1 &1363081819
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1363081820}
+  - component: {fileID: 1363081821}
+  m_Layer: 0
+  m_Name: Cover
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1363081820
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1363081819}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 470342271}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1363081821
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1363081819}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb7509ac1ffacc34b9d4bab52329de78, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: EvoSim.Runtime::EvoSim.NearestCoverSense
+  label: 
+  bands:
+    edges:
+    - 1
+    - 4
+    - 10
+    names:
+    - adjacent
+    - close
+    - medium
+    vision: 20
+  noun: 
 --- !u!1 &1503790351
 GameObject:
   m_ObjectHideFlags: 0
@@ -2844,6 +3067,78 @@ MonoBehaviour:
   angle: 20
   speed: 0
   slowFraction: 0.5
+--- !u!1001 &1580992064
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 992320252}
+    m_Modifications:
+    - target: {fileID: 7413759188393588866, guid: f4c83eb08b986b04897bfeb1255536a4,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 35.065296
+      objectReference: {fileID: 0}
+    - target: {fileID: 7413759188393588866, guid: f4c83eb08b986b04897bfeb1255536a4,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 9.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 7413759188393588866, guid: f4c83eb08b986b04897bfeb1255536a4,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 34.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7413759188393588866, guid: f4c83eb08b986b04897bfeb1255536a4,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071067
+      objectReference: {fileID: 0}
+    - target: {fileID: 7413759188393588866, guid: f4c83eb08b986b04897bfeb1255536a4,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.7071069
+      objectReference: {fileID: 0}
+    - target: {fileID: 7413759188393588866, guid: f4c83eb08b986b04897bfeb1255536a4,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7413759188393588866, guid: f4c83eb08b986b04897bfeb1255536a4,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7413759188393588866, guid: f4c83eb08b986b04897bfeb1255536a4,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7413759188393588866, guid: f4c83eb08b986b04897bfeb1255536a4,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7413759188393588866, guid: f4c83eb08b986b04897bfeb1255536a4,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7901888936334369336, guid: f4c83eb08b986b04897bfeb1255536a4,
+        type: 3}
+      propertyPath: m_Name
+      value: Barn
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7901888936334369336, guid: f4c83eb08b986b04897bfeb1255536a4,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1072466603}
+  m_SourcePrefab: {fileID: 100100000, guid: f4c83eb08b986b04897bfeb1255536a4, type: 3}
 --- !u!1 &1614449826
 GameObject:
   m_ObjectHideFlags: 0
@@ -3031,6 +3326,78 @@ MonoBehaviour:
   orbitSpeed: 90
   pickPixels: 24
   followDistance: 15
+--- !u!1001 &1657657808
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 992320252}
+    m_Modifications:
+    - target: {fileID: 7413759188393588866, guid: f4c83eb08b986b04897bfeb1255536a4,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 33.97
+      objectReference: {fileID: 0}
+    - target: {fileID: 7413759188393588866, guid: f4c83eb08b986b04897bfeb1255536a4,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 8.84
+      objectReference: {fileID: 0}
+    - target: {fileID: 7413759188393588866, guid: f4c83eb08b986b04897bfeb1255536a4,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 6.08
+      objectReference: {fileID: 0}
+    - target: {fileID: 7413759188393588866, guid: f4c83eb08b986b04897bfeb1255536a4,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.6323178
+      objectReference: {fileID: 0}
+    - target: {fileID: 7413759188393588866, guid: f4c83eb08b986b04897bfeb1255536a4,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.6323178
+      objectReference: {fileID: 0}
+    - target: {fileID: 7413759188393588866, guid: f4c83eb08b986b04897bfeb1255536a4,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.31650314
+      objectReference: {fileID: 0}
+    - target: {fileID: 7413759188393588866, guid: f4c83eb08b986b04897bfeb1255536a4,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.31650314
+      objectReference: {fileID: 0}
+    - target: {fileID: 7413759188393588866, guid: f4c83eb08b986b04897bfeb1255536a4,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: -90
+      objectReference: {fileID: 0}
+    - target: {fileID: 7413759188393588866, guid: f4c83eb08b986b04897bfeb1255536a4,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7413759188393588866, guid: f4c83eb08b986b04897bfeb1255536a4,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 53.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 7901888936334369336, guid: f4c83eb08b986b04897bfeb1255536a4,
+        type: 3}
+      propertyPath: m_Name
+      value: Barn (1)
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7901888936334369336, guid: f4c83eb08b986b04897bfeb1255536a4,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 186483812}
+  m_SourcePrefab: {fileID: 100100000, guid: f4c83eb08b986b04897bfeb1255536a4, type: 3}
 --- !u!1 &1672589084
 GameObject:
   m_ObjectHideFlags: 0
@@ -3425,7 +3792,7 @@ MonoBehaviour:
   id: prey-nn
   displayName: neural prey
   brain: {fileID: 2064408483}
-  initialPopulation: 24
+  initialPopulation: 20
   promptHeader: You decide what a wild animal does next in a simple world.
   genesIntro: 'This animal''s instincts (its genes). They define its personality:
     follow them
@@ -4006,3 +4373,4 @@ SceneRoots:
   - {fileID: 383845754}
   - {fileID: 1819779174}
   - {fileID: 1018909495}
+  - {fileID: 229471734}
