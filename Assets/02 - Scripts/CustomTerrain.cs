@@ -1,4 +1,4 @@
-﻿using System;
+﻿﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -282,5 +282,21 @@ public class CustomTerrain : MonoBehaviour {
     }
     public Brush getBrush() {
         return current_brush;
+    }
+
+    //Set the balance of terrain layers
+    public void setTextures(int x, int z, float[] val)
+    {
+        x = (x + heightmap_width) % heightmap_width;
+        z = (z + heightmap_height) % heightmap_height;
+        int n = val.Length;
+        if (n > terrain_data.terrainLayers.Length) { Debug.LogWarning("not enough terrain layers"); }
+        else
+        {
+            for (int i = 0; i < n; i++)
+            {
+                alphamaps[z, x, i] = val[i];
+            }
+        }
     }
 }
