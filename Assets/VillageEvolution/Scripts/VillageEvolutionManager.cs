@@ -412,8 +412,6 @@ public class VillageEvolutionManager : MonoBehaviour
 
     public float Fitness(VillageVillagerAgent v)
     {
-        print("turn: -" + v.turnAmount * turnWeight);
-        print(v.foodEaten * foodWeight);
         return v.age * survivalWeight
             + v.foodEaten * foodWeight
             + v.ironCollected * ironWeight
