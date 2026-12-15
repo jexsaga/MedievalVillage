@@ -151,6 +151,16 @@ public class CustomTerrain : MonoBehaviour {
         return get((int)x, (int)z);
     }
 
+    public void RefreshHeightmap()
+    {
+        heightmap_width = terrain_data.heightmapResolution;
+        heightmap_height = terrain_data.heightmapResolution;
+
+        heightmap_data = terrain_data.GetHeights(
+            0, 0, heightmap_width, heightmap_height
+        );
+    }
+
     public float getInterp(float x, float z) {
         return terrain_data.GetInterpolatedHeight(x / heightmap_width,
                                                   z / heightmap_height);
