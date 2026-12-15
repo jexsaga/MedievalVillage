@@ -810,14 +810,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9cd7c609ffedfb522a1e627f6cfa4622, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MagicBrush
-  height: 5
-  erosionFactor: 0.0001
-  frequency: 0.5
-  amplitude: 5
-  radiusMultiplier: 1
-  hColorChange: 50
-  type: 0
-  shape: 0
 --- !u!114 &374040432
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -913,7 +905,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb4b865f0bad05f4280d0715e9da7161, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeightmapImporter
-  heightmapTexture: {fileID: 2800000, guid: f07dde03566474f58accbcc2a8f5cd38, type: 3}
+  heightmapTexture: {fileID: 2800000, guid: 77431fc386dc19ae1a0ae7d93e84afe5, type: 3}
   terrainMaxHeight: 100
 --- !u!1 &534669902
 GameObject:
