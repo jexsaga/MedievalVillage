@@ -116,7 +116,6 @@ public static class SceneIntegrator
             VillageResourceNode node = Undo.AddComponent<VillageResourceNode>(t.gameObject);
             node.type = VillageNodeType.House;
             node.houseClearance = half + 0.3f;
-            node.shelterRadius = half + 1f;
             count++;
         }
         return count;

@@ -10,7 +10,6 @@ public class VillageResourceNode : MonoBehaviour
     public float respawnTime = 15f;
     public float healRate = 6f;
     public float energyRecoveryRate = 8f;
-    public float shelterRadius = 3f;
     public float mineClearance = 1.8f;
     public float houseClearance = 2.3f;
 
@@ -71,11 +70,12 @@ public class VillageResourceNode : MonoBehaviour
         return best;
     }
 
-    public static Vector3 PushOut(Vector3 p)
+    public static Vector3 PushOut(Vector3 p, VillageResourceNode skip = null)
     {
         for (int i = 0; i < All.Count; i++)
         {
             VillageResourceNode n = All[i];
+            if (n == skip) continue;
             float clearance = n.type == VillageNodeType.IronMine ? n.mineClearance : n.type == VillageNodeType.House ? n.houseClearance : 0f;
             if (clearance <= 0f) continue;
             Vector3 d = p - n.transform.position;
@@ -89,16 +89,9 @@ public class VillageResourceNode : MonoBehaviour
         return p;
     }
 
-    public bool Shelters(Vector3 pos)
-    {
-        Vector3 d = transform.position - pos;
-        d.y = 0f;
-        return type == VillageNodeType.House && d.sqrMagnitude <= shelterRadius * shelterRadius;
-    }
-
     public bool Feed(VillageVillagerAgent v)
     {
-        if (type != VillageNodeType.Food || !Available || v.inHouse || v.energy > v.maxEnergy * 0.9f) return false;
+        if (type != VillageNodeType.Food || !Available || v.isSheltered || v.energy > v.maxEnergy * 0.9f) return false;
         v.energy = Mathf.Min(v.maxEnergy, v.energy + energyGain);
         respawnAt = Time.time + respawnTime;
         SetAvailable(false);

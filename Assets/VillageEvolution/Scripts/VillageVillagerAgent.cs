@@ -11,7 +11,9 @@ public class VillageVillagerAgent : MonoBehaviour
     public float energyConsumptionRate;
     public float lifeSpan;
     public bool hasIron;
-    public bool inHouse;
+    public bool isSheltered;
+    public float fleeRange = 24f;
+    public float enterRadius = 1.15f;
     public bool buffed;
     public float battleBuffTimer;
     public float battleBuffDuration = 12f;
@@ -71,6 +73,11 @@ public class VillageVillagerAgent : MonoBehaviour
     private Vector3 baseScale;
     private float throttleNow;
     private bool shelteredNoted;
+    private float turnSmooth;
+    private VillageResourceNode shelterHouse;
+    private Vector3 entryPoint;
+    private float shelterTimer;
+    private float shelterCooldown;
     private GameObject sword;
     private LineRenderer ring;
     private LineRenderer beam;
@@ -93,7 +100,7 @@ public class VillageVillagerAgent : MonoBehaviour
     {
         genome = g;
         manager = m;
-        speed = Mathf.Lerp(2.5f, 6f, g.traits[0]);
+        speed = Mathf.Lerp(2.5f, 5f, g.traits[0]);
         eyeSight = Mathf.Lerp(8f, 30f, g.traits[1]);
         maxEnergy = Mathf.Lerp(60f, 140f, g.traits[2]);
         energyConsumptionRate = Mathf.Lerp(0.6f, 2f, g.traits[3]);
@@ -186,7 +193,7 @@ public class VillageVillagerAgent : MonoBehaviour
         Act(dt);
 
         if (alive && energy <= 0f) Finish(false);
-        if (alive)
+        if (alive && !isSheltered)
         {
             UpdateRole();
             UpdateVisuals(dt);
@@ -258,44 +265,68 @@ public class VillageVillagerAgent : MonoBehaviour
         VillageResourceNode house = VillageResourceNode.Nearest(VillageNodeType.House, pos, range);
         if (house != null) Fill(15, house.transform.position, range);
 
-        inHouse = false;
-        for (int i = 0; i < VillageResourceNode.All.Count; i++)
-        {
-            if (VillageResourceNode.All[i].Shelters(pos))
-            {
-                inHouse = true;
-                break;
-            }
-        }
-        inputs[18] = inHouse ? 1f : 0f;
-
-        if (inHouse && !shelteredNoted && (alarmLevel > 0.05f || dragonSeen))
-        {
-            shelteredNoted = true;
-            manager.Milestone("First villager sheltered in a house from the dragon");
-        }
+        inputs[18] = isSheltered ? 1f : 0f;
 
         inputs[12] = energy / maxEnergy;
         inputs[13] = hasIron ? 1f : 0f;
         inputs[14] = alarmLevel;
     }
 
+    bool Fleeing(out Vector3 heading)
+    {
+        heading = Vector3.zero;
+        VillageDragonAgent dragon = dragonTarget;
+        if (dragon == null || hasIron || dragon.state == DragonState.Sleep) return false;
+        Vector3 away = Flat(transform.position - dragon.transform.position);
+        if (away.magnitude > fleeRange) return false;
+        heading = away.normalized;
+        if (shelterHouse == null && Time.time >= shelterCooldown)
+            shelterHouse = VillageResourceNode.Nearest(VillageNodeType.House, transform.position, fleeRange);
+        if (shelterHouse != null)
+        {
+            Vector3 toHouse = Flat(shelterHouse.transform.position - transform.position);
+            float closeIn = 1f - Mathf.Clamp01((toHouse.magnitude - 4f) / 8f);
+            heading = Vector3.Slerp(heading * 0.35f + toHouse.normalized * 0.65f, toHouse.normalized, closeIn).normalized;
+        }
+        return true;
+    }
+
     void Act(float dt)
     {
-        float throttle = (outputs[1] + 1f) * 0.5f;
-        transform.Rotate(0f, outputs[0] * turnRate * dt, 0f);
+        if (isSheltered)
+        {
+            UpdateShelter(dt);
+            return;
+        }
+        turnSmooth = Mathf.Lerp(turnSmooth, outputs[0], 1f - Mathf.Exp(-6f * dt));
+        transform.Rotate(0f, turnSmooth * turnRate * dt, 0f);
+        float throttle = Mathf.Max((outputs[1] + 1f) * 0.5f, 0.3f);
+        Vector3 flee;
+        bool fleeing = Fleeing(out flee);
+        if (fleeing)
+        {
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(flee), turnRate * 0.8f * dt);
+            throttle = Mathf.Max(throttle, 0.9f);
+        }
+        else
+        {
+            shelterHouse = null;
+        }
         float moveSpeed = speed * (buffed ? 1.5f : 1f) * Mathf.Lerp(0.6f, 1f, genome.traits[3]) * throttle;
         float urgency;
         Vector3 heading = VillageObstacles.Steer(transform.position + Vector3.up * 0.6f, transform.forward, 0.4f, 2.5f, false, interactRange + 0.5f, out urgency);
-        if (urgency > 0f)
+        if (urgency > 0f && shelterHouse == null)
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(heading), turnRate * urgency * dt);
         Vector3 p = transform.position + transform.forward * moveSpeed * dt;
-        p = VillageResourceNode.PushOut(manager.ClampToArena(p));
+        p = VillageResourceNode.PushOut(manager.ClampToArena(p), shelterHouse);
         p.y = VillageEvolutionManager.GroundHeight(p) + groundOffset;
         throttleNow = throttle;
         transform.position = p;
 
-        energy -= energyConsumptionRate * (0.6f + 0.4f * throttle * speed / 6f) * (1f + eyeSight / 100f) * (inHouse ? 1.5f : 1f) * dt;
+        if (shelterHouse != null && Flat(shelterHouse.transform.position - p).magnitude <= enterRadius)
+            EnterHouse(p);
+
+        energy -= energyConsumptionRate * (0.6f + 0.4f * throttle * speed / 6f) * (1f + eyeSight / 100f) * (isSheltered ? 1.5f : 1f) * dt;
 
         if (outputs[2] > 0f)
         {
@@ -469,7 +500,7 @@ public class VillageVillagerAgent : MonoBehaviour
             hitFlash -= dt;
             c = Color.red;
         }
-        if (inHouse) c = Color.Lerp(c, new Color(0f, 0.9f, 1f), 0.7f);
+        if (isSheltered) c = Color.Lerp(c, new Color(0f, 0.9f, 1f), 0.7f);
         for (int i = 0; i < bodyMats.Length; i++)
             bodyMats[i].color = c;
         if (animator != null) animator.speed = Mathf.Lerp(0.2f, 1.4f, throttleNow);
@@ -522,5 +553,49 @@ public class VillageVillagerAgent : MonoBehaviour
         Gizmos.DrawWireSphere(transform.position, eyeSight);
         Gizmos.color = new Color(1f, 0.5f, 0f);
         Gizmos.DrawWireSphere(transform.position, alarmRadius);
+    }
+
+    void SetHidden(bool hidden)
+    {
+        for (int i = 0; i < bodies.Length; i++)
+            bodies[i].enabled = !hidden;
+        if (hidden)
+        {
+            sword.SetActive(false);
+            roleMarker.SetActive(false);
+            ring.enabled = false;
+            beam.enabled = false;
+            shownRole = VillageRole.None;
+        }
+    }
+
+    void EnterHouse(Vector3 from)
+    {
+        entryPoint = from;
+        isSheltered = true;
+        shelterTimer = 0f;
+        throttleNow = 0f;
+        transform.position = new Vector3(shelterHouse.transform.position.x, from.y, shelterHouse.transform.position.z);
+        SetHidden(true);
+        if (!shelteredNoted && (alarmLevel > 0.05f || dragonSeen))
+        {
+            shelteredNoted = true;
+            manager.Milestone("First villager sheltered in a house from the dragon");
+        }
+    }
+
+    void UpdateShelter(float dt)
+    {
+        shelterTimer += dt;
+        energy -= energyConsumptionRate * 0.6f * (1f + eyeSight / 100f) * 1.5f * dt;
+        bool danger = dragonSeen || alarmLevel > 0.05f;
+        if ((shelterTimer > 3f && !danger) || energy < maxEnergy * 0.2f)
+        {
+            isSheltered = false;
+            transform.position = entryPoint;
+            shelterHouse = null;
+            shelterCooldown = Time.time + 6f;
+            SetHidden(false);
+        }
     }
 }

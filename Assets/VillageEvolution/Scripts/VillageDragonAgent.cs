@@ -11,10 +11,10 @@ public class VillageDragonAgent : MonoBehaviour
     public float sightRange = 28f;
     public float biteRange = 1.85f;
     public float cruiseHeight = 1.8f;
-    public float patrolSpeed = 6f;
-    public float huntSpeed = 9f;
+    public float patrolSpeed = 6.5f;
+    public float huntSpeed = 8.5f;
     public float retreatSpeed = 7.5f;
-    public float closeSpeed = 5.5f;
+    public float closeSpeed = 6.5f;
     public float closeRange = 5f;
     public float closeTurnRate = 175f;
     public float maxSlope = 30f;
@@ -371,7 +371,7 @@ public class VillageDragonAgent : MonoBehaviour
         for (int i = 0; i < VillageVillagerAgent.All.Count; i++)
         {
             VillageVillagerAgent v = VillageVillagerAgent.All[i];
-            if (!v.alive || v.inHouse) continue;
+            if (!v.alive || v.isSheltered) continue;
             bool threat = v.hasIron && Time.time - v.lastFightTime < 3f;
             if (v.hasIron && !threat) continue;
             Vector3 d = v.transform.position - transform.position;
