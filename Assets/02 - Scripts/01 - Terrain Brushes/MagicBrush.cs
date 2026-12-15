@@ -4,7 +4,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 
-public class MagicBrush : TerrainBrush {
+public class MagicBrush : TerrainBrush
+{
 
     public enum BrushType
     {
@@ -15,7 +16,6 @@ public class MagicBrush : TerrainBrush {
         NOISE,
         SMOOTH,
         EROSION,
-        PERLIN_FIX_HEIGHT,
         PERLIN,
         TEXTURE,
 
@@ -28,22 +28,28 @@ public class MagicBrush : TerrainBrush {
     };
 
     public float height = 5;
-    public int max_fractal_level = 5;
-    public int min_fractal_level = 0;
-    public float detailScale = 100f;
-    public int fractal_level = 5;
-    public float erosionFactor = 0.0001f;
+    public float erosionFactor = 1;
+    public double frequency = 0.5;
+    public float amplitude = 5;
+    public int radiusMultiplier = 1;
     public float hColorChange = 50f;
 
     public BrushType type;
     public BrushShape shape;
 
-    public override void draw(int x, int z) {
+    public override void draw(int x, int z)
+    {
         float actualHeight;
 
-        for (int zi = -radius; zi <= radius; zi++) {
-            for (int xi = -radius; xi <= radius; xi++) {
-                if (shape == BrushShape.CIRCLE && xi * xi + zi * zi > radius * radius) {
+        int editRadius = radius;
+        if (radiusMultiplier > 0) { editRadius *= radiusMultiplier; }
+
+        for (int zi = -editRadius; zi <= editRadius; zi++)
+        {
+            for (int xi = -editRadius; xi <= editRadius; xi++)
+            {
+                if (shape == BrushShape.CIRCLE && xi * xi + zi * zi > radius * radius)
+                {
                     continue;
                 }
 
@@ -59,7 +65,7 @@ public class MagicBrush : TerrainBrush {
                         break;
 
                     case BrushType.NORMAL:
-                        float standardDeviation = radius/2;
+                        float standardDeviation = radius / 2;
                         float distanceSquared = xi * xi + zi * zi;
                         float gaussianValue = Mathf.Exp(-distanceSquared / (2 * standardDeviation * standardDeviation));
                         float newheight = gaussianValue * height + actualHeight;
@@ -84,33 +90,24 @@ public class MagicBrush : TerrainBrush {
                         terrain.set(x + xi, z + zi, 0);
                         break;
 
-                    case BrushType.EROSION:                        
+                    case BrushType.EROSION:
                         hlocprevx = terrain.get(x + xi - 1, z + zi);
                         hlocnextx = terrain.get(x + xi + 1, z + zi);
                         hlocprevz = terrain.get(x + xi, z + zi - 1);
                         hlocnextz = terrain.get(x + xi, z + zi + 1);
                         float h = (hlocprevx + hlocnextx + hlocprevz + hlocnextz) / 4;
                         float steepness = (terrain.getSteepness(x + xi + 1, z + zi) + terrain.getSteepness(x + xi - 1, z + zi) + terrain.getSteepness(x + xi, z + zi + 1) + terrain.getSteepness(x + xi, z + zi - 1)) / 4.0f;
-                        terrain.set(x + xi, z + zi, h - erosionFactor * steepness * steepness);
-                        break;
-
-                    case BrushType.PERLIN_FIX_HEIGHT:
-                        float deltaH = 0;
-                        for (int k = 0; k < fractal_level; k++)
-                        {
-                            deltaH += height * (float)Math.Pow(1.5, -k) * Mathf.PerlinNoise((float)Math.Pow(2, k) * (float)(x + xi) / detailScale, (float)Math.Pow(2, k) * (float)(z + zi) / detailScale);
-                        }
-                        terrain.set(x + xi, z + zi, deltaH);
+                        terrain.set(x + xi, z + zi, h - (float)1e-5 * erosionFactor * steepness * steepness);
                         break;
 
                     case BrushType.PERLIN:
-                        deltaH = 0;
-                        for (int k = min_fractal_level; k < max_fractal_level; k++)
-                        {
-                            deltaH += height * (float)Math.Pow(1.5, -k) * Mathf.PerlinNoise((float)Math.Pow(2, k) * (float)(x + xi) / detailScale, (float)Math.Pow(2, k) * (float)(z + zi) / detailScale);
-                        }
-                        deltaH *= bell(xi, zi, radius);
-                        terrain.set(x + xi, z + zi, actualHeight + deltaH);
+                        float noise = Mathf.PerlinNoise((float)((x + xi) * frequency), (float)((z + zi) * frequency));
+                        float noisyHeight = noise * amplitude;
+
+                        float distance = Mathf.Sqrt(xi * xi + zi * zi);
+                        float influence = Mathf.Clamp01(1.0f - distance / editRadius);
+                        // float deltaH = Mathf.Lerp(actualHeight, noisyHeight, influence);
+                        terrain.set(x + xi, z + zi, actualHeight + noisyHeight * influence);
                         break;
 
                     case BrushType.TEXTURE:
@@ -132,10 +129,5 @@ public class MagicBrush : TerrainBrush {
                 }
             }
         }
-    }
-
-    private static float bell(float x, float z, int radius)
-    {
-        return 1.0f / ((float)Math.Exp(((float)Math.Pow(x, 2) + (float)Math.Pow(z, 2)) / (float)Math.Pow(radius, 2)));
     }
 }
