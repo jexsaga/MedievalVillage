@@ -9,15 +9,14 @@ public class VillageDragonAgent : MonoBehaviour
     public float maxHealth = 120f;
     public float speed = 5.5f;
     public float sightRange = 28f;
-    public float biteRange = 1.15f;
-    public float patrolCruise = 3.2f;
+    public float biteRange = 1.85f;
+    public float cruiseHeight = 1.8f;
     public float patrolSpeed = 6f;
     public float huntSpeed = 9f;
     public float retreatSpeed = 7.5f;
-    public float closeSpeed = 4.6f;
-    public float closeRange = 5.5f;
+    public float closeSpeed = 5.5f;
+    public float closeRange = 5f;
     public float closeTurnRate = 175f;
-    public float huntTimeout = 4f;
     public float maxSlope = 30f;
     public float biteCooldown = 1f;
     public float huntBelow = 0.75f;
@@ -57,10 +56,6 @@ public class VillageDragonAgent : MonoBehaviour
     private Quaternion[] kneeRest;
     private float yVel;
     private Vector3 smoothHeading;
-    private VillageVillagerAgent huntTarget;
-    private float huntTimer;
-    private VillageVillagerAgent avoided;
-    private float avoidUntil;
     private float huntResumeAt;
     private float lastYaw;
     private float lastY;
@@ -188,9 +183,6 @@ public class VillageDragonAgent : MonoBehaviour
         patrolTarget = start;
         yVel = 0f;
         smoothHeading = Vector3.zero;
-        huntTarget = null;
-        huntTimer = 0f;
-        avoided = null;
     }
 
     static float Slope(Vector3 p)
@@ -245,7 +237,7 @@ public class VillageDragonAgent : MonoBehaviour
             toWaypoint.y = 0f;
             bool passed = toWaypoint.magnitude < 7f && Vector3.Dot(transform.forward, toWaypoint) < 0f;
             if (toWaypoint.magnitude <= 2.5f || passed) patrolTarget = PickWaypoint(18f);
-            MoveToward(patrolTarget, Mathf.Max(patrolSpeed, speed), 110f, 0.75f, dt, patrolCruise, float.NaN, 0f);
+            MoveToward(patrolTarget, Mathf.Max(patrolSpeed, speed), 110f, 0.75f, dt, true, 0f);
 
             if (NeedsRest()) EnterRetreat();
             else if (Time.time >= huntResumeAt && energy < maxEnergy * (huntBelow + (policy[4] - 0.5f) * 0.4f) && FindPrey() != null) state = DragonState.Hunt;
@@ -254,11 +246,6 @@ public class VillageDragonAgent : MonoBehaviour
         {
             energy -= huntDrain * dt;
             VillageVillagerAgent prey = FindPrey();
-            if (prey != huntTarget)
-            {
-                huntTarget = prey;
-                huntTimer = 0f;
-            }
             if (NeedsRest())
             {
                 EnterRetreat();
@@ -270,27 +257,14 @@ public class VillageDragonAgent : MonoBehaviour
             }
             else
             {
-                huntTimer += dt;
-                if (huntTimer > huntTimeout)
-                {
-                    avoided = prey;
-                    avoidUntil = Time.time + 6f;
-                    huntTarget = null;
-                    huntTimer = 0f;
-                    patrolTarget = PickWaypoint(18f);
-                    state = DragonState.Patrol;
-                }
-                else
-                {
-                    Vector3 d = prey.transform.position - transform.position;
-                    d.y = 0f;
-                    float far = Mathf.Clamp01((d.magnitude - closeRange) / 3f);
-                    float approach = Mathf.Lerp(closeSpeed, Mathf.Max(huntSpeed, speed), far);
-                    float turn = Mathf.Lerp(closeTurnRate, 120f, far);
-                    MoveToward(prey.transform.position, approach, turn, Mathf.Lerp(0.5f, 0.8f, far), dt, patrolCruise, prey.transform.position.y + 0.5f, 0f);
-                    if (Vector3.Distance(transform.position, prey.transform.position) <= biteRange && Time.time >= nextBite)
-                        Bite(prey);
-                }
+                Vector3 d = prey.transform.position - transform.position;
+                d.y = 0f;
+                bool close = d.magnitude < closeRange;
+                float far = Mathf.Clamp01((d.magnitude - closeRange) / 3f);
+                float approach = Mathf.Lerp(closeSpeed, Mathf.Max(huntSpeed, speed), far);
+                MoveToward(prey.transform.position, approach, Mathf.Lerp(closeTurnRate, 120f, far), Mathf.Lerp(0.5f, 0.8f, far), dt, !close, 0f);
+                if (d.magnitude <= biteRange && Time.time >= nextBite)
+                    Bite(prey);
             }
         }
         else if (state == DragonState.Retreat)
@@ -298,7 +272,7 @@ public class VillageDragonAgent : MonoBehaviour
             energy -= huntDrain * 0.5f * dt;
             Vector3 d = nestNode.transform.position - transform.position;
             d.y = 0f;
-            MoveToward(nestNode.transform.position, Mathf.Max(retreatSpeed, speed), 110f, 0.75f, dt, patrolCruise, float.NaN, 1f - Mathf.Clamp01((d.magnitude - 3f) / 12f));
+            MoveToward(nestNode.transform.position, Mathf.Max(retreatSpeed, speed), 110f, 0.75f, dt, d.magnitude > 8f, 1f - Mathf.Clamp01((d.magnitude - 3f) / 12f));
             if (d.magnitude < 3f) state = DragonState.Sleep;
         }
         else
@@ -398,7 +372,6 @@ public class VillageDragonAgent : MonoBehaviour
         {
             VillageVillagerAgent v = VillageVillagerAgent.All[i];
             if (!v.alive || v.inHouse) continue;
-            if (v == avoided && Time.time < avoidUntil) continue;
             bool threat = v.hasIron && Time.time - v.lastFightTime < 3f;
             if (v.hasIron && !threat) continue;
             Vector3 d = v.transform.position - transform.position;
@@ -446,8 +419,6 @@ public class VillageDragonAgent : MonoBehaviour
             energy = Mathf.Min(maxEnergy, energy + eatGain);
             manager.eaten++;
             kills++;
-            huntTarget = null;
-            huntTimer = 0f;
             huntResumeAt = Time.time + 2.5f;
             patrolTarget = PickWaypoint(18f);
             state = DragonState.Patrol;
@@ -475,30 +446,35 @@ public class VillageDragonAgent : MonoBehaviour
         }
     }
 
-    void MoveToward(Vector3 target, float spd, float turnDegrees, float minFactor, float dt, float cruise, float diveY, float landing)
+    void MoveToward(Vector3 target, float spd, float turnDegrees, float minFactor, float dt, bool avoidObstacles, float landing)
     {
         Vector3 d = target - transform.position;
         d.y = 0f;
         if (d.sqrMagnitude < 0.01f) return;
         Vector3 wanted = d.normalized;
+        if (avoidObstacles)
+        {
+            float urgency;
+            wanted = VillageObstacles.Steer(Center, wanted, 1f, 7f, true, 0f, out urgency);
+        }
         if (smoothHeading.sqrMagnitude < 0.01f) smoothHeading = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
         smoothHeading = Vector3.RotateTowards(smoothHeading, wanted, turnDegrees * Mathf.Deg2Rad * dt, 0f);
         transform.rotation = Quaternion.LookRotation(smoothHeading);
 
         float alignment = Mathf.Clamp01(Vector3.Dot(smoothHeading, wanted) * 0.5f + 0.5f);
         Vector3 p = transform.position + smoothHeading * spd * Mathf.Lerp(minFactor, 1f, alignment) * dt;
-
-        Vector3 pos = transform.position;
-        float ground = VillageEvolutionManager.GroundHeight(pos);
-        float terrain = ground;
-        float[] reach = { 3f, 6f, 10f };
-        for (int i = 0; i < reach.Length; i++)
-            terrain = Mathf.Max(terrain, VillageEvolutionManager.GroundHeight(pos + smoothHeading * reach[i]));
-        float desired = terrain + cruise;
-        if (!float.IsNaN(diveY)) desired = Mathf.Max(diveY, terrain + 0.4f);
-        if (landing > 0f) desired = Mathf.Lerp(desired, ground + 0.05f, landing);
-        p.y = Mathf.SmoothDamp(pos.y, desired, ref yVel, 0.45f, 14f, dt);
+        p.y = Mathf.SmoothDamp(transform.position.y, TargetHeight(landing), ref yVel, 0.35f, 14f, dt);
         transform.position = p;
+    }
+
+    float TargetHeight(float landing)
+    {
+        Vector3 pos = transform.position;
+        float terrain = VillageEvolutionManager.GroundHeight(pos);
+        terrain = Mathf.Max(terrain, VillageEvolutionManager.GroundHeight(pos + smoothHeading * 2f));
+        terrain = Mathf.Max(terrain, VillageEvolutionManager.GroundHeight(pos + smoothHeading * 4f));
+        float cruise = terrain + cruiseHeight;
+        return landing > 0f ? Mathf.Lerp(cruise, nestNode.transform.position.y + 0.5f, landing) : cruise;
     }
 
     void UpdateColor()

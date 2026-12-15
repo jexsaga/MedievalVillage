@@ -286,7 +286,7 @@ public class VillageVillagerAgent : MonoBehaviour
         transform.Rotate(0f, outputs[0] * turnRate * dt, 0f);
         float moveSpeed = speed * (buffed ? 1.5f : 1f) * Mathf.Lerp(0.6f, 1f, genome.traits[3]) * throttle;
         float urgency;
-        Vector3 heading = VillageObstacles.Steer(transform.position + Vector3.up * 0.6f, transform.forward, 0.4f, 2.5f, interactRange + 0.5f, out urgency);
+        Vector3 heading = VillageObstacles.Steer(transform.position + Vector3.up * 0.6f, transform.forward, 0.4f, 2.5f, false, interactRange + 0.5f, out urgency);
         if (urgency > 0f)
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(heading), turnRate * urgency * dt);
         Vector3 p = transform.position + transform.forward * moveSpeed * dt;

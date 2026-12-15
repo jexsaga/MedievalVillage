@@ -5,7 +5,7 @@ public static class VillageObstacles
     static readonly RaycastHit[] hits = new RaycastHit[12];
     static readonly float[] angles = { 0f, 38f, -38f };
 
-    public static Vector3 Steer(Vector3 origin, Vector3 forward, float radius, float lookAhead, float exemptRange, out float urgency)
+    public static Vector3 Steer(Vector3 origin, Vector3 forward, float radius, float lookAhead, bool ignoreNest, float exemptRange, out float urgency)
     {
         urgency = 0f;
         forward.y = 0f;
@@ -19,7 +19,7 @@ public static class VillageObstacles
             float range = k == 0 ? lookAhead : lookAhead * 0.6f;
             float dist;
             Vector3 normal;
-            if (!Nearest(origin, dir, radius, range, exemptRange, out dist, out normal)) continue;
+            if (!Nearest(origin, dir, radius, range, ignoreNest, exemptRange, out dist, out normal)) continue;
 
             float w = 1f - Mathf.Clamp01(dist / range);
             normal.y = 0f;
@@ -41,7 +41,7 @@ public static class VillageObstacles
         return (forward + force * 2f).normalized;
     }
 
-    static bool Nearest(Vector3 origin, Vector3 dir, float radius, float range, float exemptRange, out float dist, out Vector3 normal)
+    static bool Nearest(Vector3 origin, Vector3 dir, float radius, float range, bool ignoreNest, float exemptRange, out float dist, out Vector3 normal)
     {
         dist = float.MaxValue;
         normal = Vector3.zero;
@@ -51,7 +51,7 @@ public static class VillageObstacles
         {
             RaycastHit h = hits[i];
             if (h.distance >= dist) continue;
-            if (!Relevant(h, origin, exemptRange)) continue;
+            if (!Relevant(h, origin, ignoreNest, exemptRange)) continue;
             dist = h.distance;
             normal = h.normal;
             found = true;
@@ -59,7 +59,7 @@ public static class VillageObstacles
         return found;
     }
 
-    static bool Relevant(RaycastHit h, Vector3 origin, float exemptRange)
+    static bool Relevant(RaycastHit h, Vector3 origin, bool ignoreNest, float exemptRange)
     {
         Collider c = h.collider;
         if (c is TerrainCollider)
@@ -71,6 +71,7 @@ public static class VillageObstacles
         if (c.GetComponentInParent<VillageDragonAgent>() != null) return false;
         VillageResourceNode node = c.GetComponentInParent<VillageResourceNode>();
         if (node == null) return true;
+        if (ignoreNest && node.type == VillageNodeType.DragonNest) return false;
         if (exemptRange > 0f && (node.type == VillageNodeType.IronMine || node.type == VillageNodeType.Food))
         {
             Vector3 d = node.transform.position - origin;
