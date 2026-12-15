@@ -72,6 +72,8 @@ public class HeightmapImporter : MonoBehaviour
         // Finally, apply the new height array to the terrain data
         terrainData.SetHeights(0, 0, heights);
         Debug.Log("Heightmap import complete!");
+
+        GetComponent<CustomTerrain>()?.RefreshHeightmap();
     }
 
     /// <summary>
@@ -120,5 +122,7 @@ public class HeightmapImporter : MonoBehaviour
         // Apply the modified height array
         terrainData.SetHeights(0, 0, heights);
         Debug.Log("Heightmap additive import complete!");
+
+        GetComponent<CustomTerrain>()?.RefreshHeightmap();
     }
 }
