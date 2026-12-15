@@ -1,5 +1,9 @@
 fileFormatVersion: 2
+<<<<<<< HEAD
 guid: 2da6f297dbdcc4a7daf7cf2d2c1f2532
+=======
+guid: 4689980950bdbce50a00350780070300
+>>>>>>> alex_branch
 NativeFormatImporter:
   externalObjects: {}
   mainObjectFileID: 4300000

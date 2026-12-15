@@ -1,4 +1,4 @@
-﻿using System;
+﻿﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -151,6 +151,16 @@ public class CustomTerrain : MonoBehaviour {
         return get((int)x, (int)z);
     }
 
+    public void RefreshHeightmap()
+    {
+        heightmap_width = terrain_data.heightmapResolution;
+        heightmap_height = terrain_data.heightmapResolution;
+
+        heightmap_data = terrain_data.GetHeights(
+            0, 0, heightmap_width, heightmap_height
+        );
+    }
+
     public float getInterp(float x, float z) {
         return terrain_data.GetInterpolatedHeight(x / heightmap_width,
                                                   z / heightmap_height);
@@ -282,5 +292,40 @@ public class CustomTerrain : MonoBehaviour {
     }
     public Brush getBrush() {
         return current_brush;
+    }
+
+    //Set the balance of terrain layers
+    public void setTextures(int x, int z, float[] val)
+    {
+        // Skip points outside the terrain
+        if (x < 0 || x >= heightmap_width ||
+            z < 0 || z >= heightmap_height)
+        {
+            return;
+        }
+
+        // Convert heightmap coordinates to alphamap coordinates
+        int ax = Mathf.RoundToInt(
+            (float)x / (heightmap_width - 1)
+            * (alphamaps.GetLength(1) - 1)
+        );
+
+        int az = Mathf.RoundToInt(
+            (float)z / (heightmap_height - 1)
+            * (alphamaps.GetLength(0) - 1)
+        );
+
+        int layers = alphamaps.GetLength(2);
+
+        if (val.Length > layers)
+        {
+            Debug.LogWarning("Not enough terrain layers");
+            return;
+        }
+
+        for (int i = 0; i < layers; i++)
+        {
+            alphamaps[az, ax, i] = i < val.Length ? val[i] : 0f;
+        }
     }
 }
