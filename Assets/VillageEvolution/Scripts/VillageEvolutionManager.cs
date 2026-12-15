@@ -31,8 +31,13 @@ public class VillageEvolutionManager : MonoBehaviour
     public GameObject foodPrefab;
     public GameObject minePrefab;
 
+
+    public List<BoxCollider> foodAreas = new List<BoxCollider>();
+    public List<MeshCollider> villagerSpawnAreas = new List<MeshCollider>();
+
     public float survivalWeight = 1f;
     public float foodWeight = 25f;
+    public float turnWeight = 1f;
     public float ironWeight = 80f;
     public float coopWeight = 5f;
     public float damageWeight = 2.5f;
@@ -40,6 +45,11 @@ public class VillageEvolutionManager : MonoBehaviour
     public float survivedAttackWeight = 20f;
     public float alertWeight = 5f;
     public float survivorBonus = 60f;
+    public float hardFoodBonus = 30f;
+    public float easyFoodBonus = 15f;
+
+    public float hardFoodEnergy = 60f;
+    public float easyFoodEnergy = 25f;
 
     public int alarms;
     public int coopHits;
@@ -204,6 +214,91 @@ public class VillageEvolutionManager : MonoBehaviour
         return p;
     }
 
+    Vector3 RandomInFoodArea()
+    {
+        List<BoxCollider> validAreas = new List<BoxCollider>();
+
+        for (int i = 0; i < foodAreas.Count; i++)
+        {
+            if (foodAreas[i] != null)
+                validAreas.Add(foodAreas[i]);
+        }
+
+        if (validAreas.Count == 0)
+        {
+            Debug.LogWarning("No food areas assigned. Falling back to the arena.");
+            return RandomInArena(0.15f, 0.95f);
+        }
+
+        BoxCollider area = validAreas[Random.Range(0, validAreas.Count)];
+
+        Vector3 localPosition = area.center + new Vector3(
+            Random.Range(-area.size.x * 0.5f, area.size.x * 0.5f),
+            0f,
+            Random.Range(-area.size.z * 0.5f, area.size.z * 0.5f));
+
+        return area.transform.TransformPoint(localPosition);
+    }
+
+
+    Vector3 RandomInVillagerSpawnArea()
+    {
+        List<MeshCollider> validAreas = new List<MeshCollider>();
+
+        foreach (MeshCollider area in villagerSpawnAreas)
+        {
+            if (area != null && area.enabled)
+                validAreas.Add(area);
+        }
+
+        if (validAreas.Count == 0)
+        {
+            Debug.LogError("No valid villager spawn areas assigned!");
+            return center;
+        }
+        MeshCollider house = validAreas[Random.Range(0, validAreas.Count)];
+
+        Vector3 spawnPosition = house.bounds.center;
+        spawnPosition.y = GroundHeight(spawnPosition);
+
+        return spawnPosition;
+    }
+
+
+    public float FoodReward(VillageResourceNode food)
+    {
+        for (int i = 0; i < foodAreas.Count; i++)
+        {
+            BoxCollider area = foodAreas[i];
+
+            if (area == null) continue;
+            if (!area.bounds.Contains(food.transform.position)) continue;
+
+            if (i < 2)
+                return foodWeight + hardFoodBonus;
+            return foodWeight + easyFoodBonus;
+        }
+
+        return foodWeight;
+    }
+    public float FoodEnergyGain(VillageResourceNode food)
+    {
+        for (int i = 0; i < foodAreas.Count; i++)
+        {
+            BoxCollider area = foodAreas[i];
+
+            if (area == null) continue;
+            if (!area.bounds.Contains(food.transform.position)) continue;
+
+            if (i < 2)
+                return hardFoodEnergy;
+
+            return easyFoodEnergy;
+        }
+
+        return easyFoodEnergy;
+    }
+
     T AddOrGet<T>(GameObject go) where T : Component
     {
         T c = go.GetComponent<T>();
@@ -247,7 +342,7 @@ public class VillageEvolutionManager : MonoBehaviour
         {
             for (int i = 0; i < foodCount; i++)
             {
-                GameObject food = Spawn(foodPrefab, PrimitiveType.Sphere, "Food", RandomInArena(0.15f, 0.95f), new Vector3(1.2f, 1.2f, 1.2f), new Color(0.2f, 0.8f, 0.25f));
+                GameObject food = Spawn(foodPrefab, PrimitiveType.Sphere, "Food", RandomInFoodArea(), new Vector3(1.2f, 1.2f, 1.2f), new Color(0.2f, 0.8f, 0.25f));
                 VillageResourceNode node = AddOrGet<VillageResourceNode>(food);
                 node.type = VillageNodeType.Food;
                 foods.Add(node);
@@ -286,7 +381,7 @@ public class VillageEvolutionManager : MonoBehaviour
 
         for (int i = 0; i < population.Count; i++)
         {
-            GameObject go = Spawn(villagerPrefab, PrimitiveType.Capsule, "Villager", RandomInArena(0.05f, 0.9f), new Vector3(0.7f, 0.9f, 0.7f), new Color(0.25f, 0.55f, 1f));
+            GameObject go = Spawn(villagerPrefab, PrimitiveType.Capsule, "Villager", RandomInVillagerSpawnArea(), new Vector3(0.7f, 0.9f, 0.7f), new Color(0.25f, 0.55f, 1f));
             go.transform.Rotate(0f, Random.value * 360f, 0f);
             AddOrGet<VillageVillagerAgent>(go).Setup(population[i].Clone(), this);
         }
@@ -317,6 +412,8 @@ public class VillageEvolutionManager : MonoBehaviour
 
     public float Fitness(VillageVillagerAgent v)
     {
+        print("turn: -" + v.turnAmount * turnWeight);
+        print(v.foodEaten * foodWeight);
         return v.age * survivalWeight
             + v.foodEaten * foodWeight
             + v.ironCollected * ironWeight
@@ -325,7 +422,8 @@ public class VillageEvolutionManager : MonoBehaviour
             + v.attacksSurvived * survivedAttackWeight
             + v.alertsHelped * alertWeight
             + v.dragonDefeats * defeatWeight
-            + (v.survived ? survivorBonus : 0f);
+            + (v.survived ? survivorBonus : 0f)
+            - v.turnAmount * turnWeight;
     }
 
     public void Report(VillageVillagerAgent v)

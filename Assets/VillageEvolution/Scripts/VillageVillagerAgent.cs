@@ -33,6 +33,7 @@ public class VillageVillagerAgent : MonoBehaviour
     public float age;
     public float alarmLevel;
     public int foodEaten;
+    public float foodScore;
     public int ironCollected;
     public int attacksSurvived;
     public int alertsHelped;
@@ -47,6 +48,7 @@ public class VillageVillagerAgent : MonoBehaviour
     public bool alive;
     public bool survived;
     public VillageGenome genome;
+    public float turnAmount;
 
     public static List<VillageVillagerAgent> All = new List<VillageVillagerAgent>();
 
@@ -298,7 +300,9 @@ public class VillageVillagerAgent : MonoBehaviour
             UpdateShelter(dt);
             return;
         }
-        turnSmooth = Mathf.Lerp(turnSmooth, outputs[0], 1f - Mathf.Exp(-6f * dt));
+        float turn = outputs[0];
+        turnSmooth = Mathf.Lerp(turnSmooth, turn, 1f - Mathf.Exp(-6f * dt));
+        turnAmount += Mathf.Abs(turnSmooth) * dt;
         transform.Rotate(0f, turnSmooth * turnRate * dt, 0f);
         float throttle = Mathf.Max((outputs[1] + 1f) * 0.5f, 0.3f);
         Vector3 flee;
@@ -334,6 +338,7 @@ public class VillageVillagerAgent : MonoBehaviour
             if (food != null && food.Feed(this))
             {
                 foodEaten++;
+                foodScore += manager.FoodReward(food);
                 manager.Milestone("First food eaten");
             }
             VillageResourceNode mine = VillageResourceNode.Nearest(VillageNodeType.IronMine, p, interactRange);
