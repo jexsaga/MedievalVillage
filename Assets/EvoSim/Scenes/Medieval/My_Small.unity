@@ -426,7 +426,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BarnCover
   hidingSpecies:
   - prey-nn
-  terrain: {fileID: 2005435239}
+  terrain: {fileID: 0}
 --- !u!1 &223960848
 GameObject:
   m_ObjectHideFlags: 0
@@ -2480,7 +2480,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BarnCover
   hidingSpecies:
   - prey-nn
-  terrain: {fileID: 2005435239}
+  terrain: {fileID: 0}
 --- !u!1 &1081885114
 GameObject:
   m_ObjectHideFlags: 0
