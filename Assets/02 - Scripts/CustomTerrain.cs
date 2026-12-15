@@ -297,16 +297,35 @@ public class CustomTerrain : MonoBehaviour {
     //Set the balance of terrain layers
     public void setTextures(int x, int z, float[] val)
     {
-        x = (x + heightmap_width) % heightmap_width;
-        z = (z + heightmap_height) % heightmap_height;
-        int n = val.Length;
-        if (n > terrain_data.terrainLayers.Length) { Debug.LogWarning("not enough terrain layers"); }
-        else
+        // Skip points outside the terrain
+        if (x < 0 || x >= heightmap_width ||
+            z < 0 || z >= heightmap_height)
         {
-            for (int i = 0; i < n; i++)
-            {
-                alphamaps[z, x, i] = val[i];
-            }
+            return;
+        }
+
+        // Convert heightmap coordinates to alphamap coordinates
+        int ax = Mathf.RoundToInt(
+            (float)x / (heightmap_width - 1)
+            * (alphamaps.GetLength(1) - 1)
+        );
+
+        int az = Mathf.RoundToInt(
+            (float)z / (heightmap_height - 1)
+            * (alphamaps.GetLength(0) - 1)
+        );
+
+        int layers = alphamaps.GetLength(2);
+
+        if (val.Length > layers)
+        {
+            Debug.LogWarning("Not enough terrain layers");
+            return;
+        }
+
+        for (int i = 0; i < layers; i++)
+        {
+            alphamaps[az, ax, i] = i < val.Length ? val[i] : 0f;
         }
     }
 }

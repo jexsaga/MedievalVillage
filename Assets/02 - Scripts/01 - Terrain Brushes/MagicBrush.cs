@@ -17,7 +17,7 @@ public class MagicBrush : TerrainBrush
         SMOOTH,
         EROSION,
         PERLIN,
-        TEXTURE,
+        // TEXTURE,
 
     };
 
@@ -32,7 +32,7 @@ public class MagicBrush : TerrainBrush
     public double frequency = 0.5;
     public float amplitude = 5;
     public int radiusMultiplier = 1;
-    public float hColorChange = 50f;
+    // public float hColorChange = 50f;
 
     public BrushType type;
     public BrushShape shape;
@@ -110,22 +110,22 @@ public class MagicBrush : TerrainBrush
                         terrain.set(x + xi, z + zi, actualHeight + noisyHeight * influence);
                         break;
 
-                    case BrushType.TEXTURE:
-                        // this brush is set for use with four terrain layers, rocks, grass, cliff and water
-                        float angle = terrain.getSteepness(x + xi, z + zi);
-                        float afrac = (float)Math.Pow(angle / 90.0f, 2f);
-                        float hfrac = Math.Min(actualHeight, hColorChange) / hColorChange;
-                        float[] valeurs = { hfrac * (1f - afrac), (1f - hfrac) * (1f - afrac), afrac, 0f };
-                        if (actualHeight == 0f)
-                        {
-                            for (int i = 0; i < 3; i++)
-                            {
-                                valeurs[i] = 0f;
-                            }
-                            valeurs[3] = 1f;
-                        }
-                        terrain.setTextures(x + xi, z + zi, valeurs);
-                        break;
+                    // case BrushType.TEXTURE:
+                    //     // this brush is set for use with four terrain layers, rocks, grass, cliff and water
+                    //     float angle = terrain.getSteepness(x + xi, z + zi);
+                    //     float afrac = (float)Math.Pow(angle / 90.0f, 2f);
+                    //     float hfrac = Math.Min(actualHeight, hColorChange) / hColorChange;
+                    //     float[] valeurs = { hfrac * (1f - afrac), (1f - hfrac) * (1f - afrac), afrac, 0f };
+                    //     if (actualHeight == 0f)
+                    //     {
+                    //         for (int i = 0; i < 3; i++)
+                    //         {
+                    //             valeurs[i] = 0f;
+                    //         }
+                    //         valeurs[3] = 1f;
+                    //     }
+                    //     terrain.setTextures(x + xi, z + zi, valeurs);
+                    //     break;
                 }
             }
         }
